@@ -1,0 +1,47 @@
+services:
+  configsvr1:
+    image: mongo:latest
+    container_name: configsvr1
+    hostname: configsvr1
+    command: --replSet configReplSet --configsvr --port 27019
+    volumes:
+      - ./data/configsvr1:/data/db
+    networks:
+      - mongo-cluster
+
+  # Shard 1 - Replica Set 1
+  shard1:
+    image: mongo:latest
+    container_name: shard1_1
+    hostname: shard1_1
+    command: --replSet shard1 --shardsvr --port 27017
+    volumes:
+      - ./data/shard1_1:/data/db
+    networks:
+      - mongo-cluster
+  # Shard 2 - Replica Set 2
+  shard2:
+    image: mongo:latest
+    container_name: shard2_1
+    hostname: shard2_1
+    command: --replSet shard2 --shardsvr --port 27017
+    volumes:
+      - ./data/shard2_1:/data/db
+    networks:
+      - mongo-cluster
+# Mongos (Router)
+  mongos:
+    image: mongo:latest
+    container_name: mongos
+    hostname: mongos
+    command: mongos --configdb configReplSet/configsvr1:27019 --port 27017 --bind_ip_all
+    ports:
+      - "27017:27017"
+    depends_on:
+      - configsvr1
+    networks:
+      - mongo-cluster
+
+networks:
+    mongo-cluster:
+      driver: bridge
