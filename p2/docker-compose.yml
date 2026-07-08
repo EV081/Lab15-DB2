@@ -1,0 +1,50 @@
+services:
+  coordinator:
+    image: citusdata/citus:14.1-pg17
+    container_name: citus_coordinator
+    hostname: coordinator
+    environment:
+      POSTGRES_USER: citus
+      POSTGRES_PASSWORD: citus
+      POSTGRES_DB: news_analysis_pg
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data/coordinator:/var/lib/postgresql/data
+    networks:
+      - citus-cluster
+
+
+  worker1:
+    image: citusdata/citus:14.1-pg17
+    container_name: citus_worker1
+    hostname: worker1
+    environment:
+      POSTGRES_USER: citus
+      POSTGRES_PASSWORD: citus
+      POSTGRES_DB: news_analysis_pg
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - ./data/worker1:/var/lib/postgresql/data
+    networks:
+      - citus-cluster
+
+
+  worker2:
+    image: citusdata/citus:14.1-pg17
+    container_name: citus_worker2
+    hostname: worker2
+    environment:
+      POSTGRES_USER: citus
+      POSTGRES_PASSWORD: citus
+      POSTGRES_DB: news_analysis_pg
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - ./data/worker2:/var/lib/postgresql/data
+    networks:
+      - citus-cluster
+
+networks:
+  citus-cluster:
+    driver: bridge
